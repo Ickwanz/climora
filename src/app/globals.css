@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+:root {
+  --eco-charcoal: #101c17;
+  --eco-forest: #123d2b;
+  --eco-emerald: #198754;
+  --eco-fresh: #65b87a;
+  --eco-soft: #dcefe1;
+  --eco-offwhite: #f4f7f3;
+  --eco-slate: #8fa699;
+  --background: #101c17;
+  --foreground: #f4f7f3;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-serif-editorial), Georgia, serif;
+  --font-mono: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-serif-editorial), Georgia, serif;
+}
+
+/* Delicate slow cosmic drift for deep-space galaxy backdrop behind 3D Earth */
+@keyframes galaxy-drift {
+  0% {
+    transform: scale(1.03) translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+.galaxy-drift {
+  animation: galaxy-drift 48s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+html,
+body {
+  background: #101c17;
+  color: #f4f7f3;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modern Eco-Tech Dark Forest Glassmorphism */
+.eco-glass {
+  background: rgba(16, 28, 23, 0.78);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(101, 184, 122, 0.16);
+  box-shadow:
+    0 12px 32px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(220, 239, 225, 0.06);
+}
+
+.eco-glass-forest {
+  background: rgba(15, 48, 34, 0.92);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(101, 184, 122, 0.24);
+  box-shadow:
+    0 16px 40px -14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(220, 239, 225, 0.08);
+}
+
+.eco-card {
+  background: rgba(18, 61, 43, 0.34);
+  border: 1px solid rgba(101, 184, 122, 0.14);
+}
+
+/* Refined subtle scrollbar for floating drawers */
+.eco-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.eco-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.eco-scroll::-webkit-scrollbar-thumb {
+  background: rgba(101, 184, 122, 0.24);
+  border-radius: 9999px;
+}
+.eco-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(101, 184, 122, 0.42);
+}
+
+/* Subtle pulsing Palembang beacon on Globe */
+@keyframes eco-beacon {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.eco-beacon-ring {
+  animation: eco-beacon 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+/* MapLibre UI dark eco-tech polish */
+.maplibregl-ctrl-attrib {
+  background: rgba(16, 28, 23, 0.72) !important;
+  color: rgba(220, 239, 225, 0.72) !important;
+  backdrop-filter: blur(8px);
+  border-radius: 10px !important;
+  font-size: 10px !important;
+  padding: 2px 26px 2px 8px !important;
+  margin: 0 8px 8px 0 !important;
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact-show {
+  padding: 2px 28px 2px 10px !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #65b87a !important;
+}
+
+.maplibregl-popup-content {
+  background: rgba(16, 28, 23, 0.92) !important;
+  color: #f4f7f3 !important;
+  border: 1px solid rgba(101, 184, 122, 0.26) !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48) !important;
+  font-family: var(--font-inter), system-ui, sans-serif !important;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: rgba(16, 28, 23, 0.92) !important;
+  border-bottom-color: rgba(16, 28, 23, 0.92) !important;
+}
+
+.maplibregl-popup-close-button {
+  color: #8fa699 !important;
+  font-size: 16px !important;
+  padding: 4px 8px !important;
+}
+
+.maplibregl-canvas:focus {
+  outline: none;
+}
+
+/* Custom range slider in Eco-Tech Emerald */
+input[type="range"].eco-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(220, 239, 225, 0.16);
+  outline: none;
+}
+
+input[type="range"].eco-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: #65b87a;
+  border: 2px solid #101c17;
+  cursor: pointer;
+}
