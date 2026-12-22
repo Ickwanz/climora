@@ -780,10 +780,10 @@ export function MapFloatingHud({ mapHandleRef }: MapFloatingHudProps) {
         </AnimatePresence>
 
         {/* HORIZONTAL SLIM BOTTOM ROW: [ Layer + Per-Temperature Filter ] + [ Mini Interactive Distribution / Legend ] */}
-        <div className="pointer-events-auto flex flex-col lg:flex-row items-start lg:items-end gap-2">
-          {/* Card 1: Ultra-Slim Layer Trigger + Temperature Zone Filter Icons (NO tall legend stacked here!) */}
-          <div className="eco-glass !bg-[#101C17]/90 rounded-2xl px-2.5 py-2 w-full sm:w-[468px]">
-            <div className="flex items-center gap-1">
+        <div className="pointer-events-auto flex flex-col lg:flex-row items-start lg:items-end gap-2.5">
+          {/* Card 1: Ultra-Slim Layer Trigger + Temperature Zone Filter Icons (NO overflow ever!) */}
+          <div className="eco-glass !bg-[#101C17]/90 rounded-2xl px-2.5 py-2 w-full sm:w-[464px] overflow-hidden">
+            <div className="flex items-center gap-1 min-w-0">
               <button
                 type="button"
                 onClick={() => setLayerMenuOpen((prev) => !prev)}
@@ -795,42 +795,44 @@ export function MapFloatingHud({ mapHandleRef }: MapFloatingHudProps) {
                 title="Pilih dari 10 Lapisan Peta CLIMORA"
               >
                 <span
-                  className="h-2 w-2 rounded-full ring-1 ring-white/40"
+                  className="h-2 w-2 shrink-0 rounded-full ring-1 ring-white/40"
                   style={{ backgroundColor: activeLayerMeta.dotColor }}
                 />
-                <ActiveLayerIcon className="h-3 w-3" />
+                <ActiveLayerIcon className="h-3 w-3 shrink-0" />
                 <span className="max-w-[116px] truncate">
                   {activeLayerMeta.name}
                 </span>
                 <ChevronDown
-                  className={`h-3 w-3 transition-transform ${
+                  className={`h-3 w-3 shrink-0 transition-transform ${
                     layerMenuOpen ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
-              {(["lst", "ndvi", "hpi", "water"] as const).map((quickId) => {
-                if (quickId === activeLayer) return null;
-                const item = ALL_MAP_LAYERS.find((l) => l.id === quickId)!;
-                const QIcon = item.icon;
-                return (
-                  <button
-                    key={quickId}
-                    type="button"
-                    onClick={() => setActiveLayer(quickId)}
-                    className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium text-[#DCEFE1]/78 transition-colors hover:bg-[#123D2B]/80 hover:text-[#F4F7F3] cursor-pointer"
-                    title={item.name}
-                  >
-                    <QIcon className="h-2.5 w-2.5 text-[#65B87A]" />
-                    <span>{item.short}</span>
-                  </button>
-                );
-              })}
+              {(["lst", "ndvi", "hpi", "water"] as const)
+                .filter((quickId) => quickId !== activeLayer)
+                .slice(0, 3)
+                .map((quickId) => {
+                  const item = ALL_MAP_LAYERS.find((l) => l.id === quickId)!;
+                  const QIcon = item.icon;
+                  return (
+                    <button
+                      key={quickId}
+                      type="button"
+                      onClick={() => setActiveLayer(quickId)}
+                      className="hidden sm:inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium text-[#DCEFE1]/78 transition-colors hover:bg-[#123D2B]/80 hover:text-[#F4F7F3] cursor-pointer"
+                      title={item.name}
+                    >
+                      <QIcon className="h-2.5 w-2.5 text-[#65B87A]" />
+                      <span>{item.short}</span>
+                    </button>
+                  );
+                })}
 
               <button
                 type="button"
                 onClick={() => setOpacityExpanded((p) => !p)}
-                className="ml-auto shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] tabular-nums text-[#8FA699] hover:bg-[#123D2B]/70 hover:text-[#DCEFE1] cursor-pointer"
+                className="ml-auto shrink-0 rounded-full bg-[#123D2B]/60 px-2 py-0.5 text-[9.5px] font-medium tabular-nums text-[#DCEFE1]/85 hover:bg-[#198754]/60 hover:text-white cursor-pointer"
                 title="Atur opasitas layer"
               >
                 {Math.round(heatmapOpacity * 100)}%

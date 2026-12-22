@@ -83,7 +83,7 @@ export function LocationInspectorCard() {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(16,28,23,0.45) 0%, rgba(16,28,23,0.08) 45%, rgba(16,28,23,0.92) 100%)",
+                  "linear-gradient(180deg, rgba(16,28,23,0.42) 0%, rgba(16,28,23,0.12) 40%, rgba(16,28,23,0.72) 72%, rgba(16,28,23,0.97) 100%)",
               }}
             />
             <button

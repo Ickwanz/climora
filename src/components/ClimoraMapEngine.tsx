@@ -448,6 +448,7 @@ export function ClimoraMapEngine({
   const activeCalloutMarkerRef = useRef<maplibregl.Marker | null>(null);
   const photoMarkersRef = useRef<maplibregl.Marker[]>([]);
   const [mapReady, setMapReady] = useState(false);
+  const [webglError, setWebglError] = useState<string | null>(null);
 
   const viewModeRef = useRef(viewMode);
   const enterPalembangRef = useRef(enterPalembang);
@@ -1005,21 +1006,32 @@ export function ClimoraMapEngine({
       ],
     };
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: styleSpec,
-      center: startAsDashboard ? PALEMBANG_CENTER : GLOBE_START_CENTER,
-      zoom: startAsDashboard ? 11.45 : globeZoom,
-      pitch: startAsDashboard ? 24 : 0,
-      bearing: 0,
-      minZoom: 1.2,
-      maxZoom: 17.8,
-      canvasContextAttributes: {
-        alpha: true,
-        antialias: true,
-      },
-      attributionControl: { compact: true },
-    });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: styleSpec,
+        center: startAsDashboard ? PALEMBANG_CENTER : GLOBE_START_CENTER,
+        zoom: startAsDashboard ? 11.45 : globeZoom,
+        pitch: startAsDashboard ? 24 : 0,
+        bearing: 0,
+        minZoom: 1.2,
+        maxZoom: 17.8,
+        canvasContextAttributes: {
+          alpha: true,
+          antialias: false,
+          failIfMajorPerformanceCaveat: false,
+        },
+        attributionControl: { compact: true },
+      });
+    } catch {
+      queueMicrotask(() => {
+        setWebglError(
+          "WebGL2 sementara tidak tersedia (GPU browser sedang penuh atau akselerasi grafis nonaktif)."
+        );
+      });
+      return;
+    }
 
     mapRef.current = map;
 
@@ -2184,6 +2196,28 @@ export function ClimoraMapEngine({
         className="relative z-[2] h-full w-full"
         aria-label="Peta Interaktif dan Globe 3D CLIMORA Kota Palembang"
       />
+
+      {/* Graceful WebGL2 Recovery Overlay (prevents red crash screen if GPU resets) */}
+      {webglError && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B202A]/90 px-6 backdrop-blur-md">
+          <div className="eco-glass max-w-md rounded-2xl p-5 text-center">
+            <div className="text-[14px] font-semibold text-[#F4F7F3]">
+              Peta 3D WebGL2 Perlu Dimuat Ulang
+            </div>
+            <p className="mt-2 text-[12px] leading-relaxed text-[#C6DFDC]/85">
+              {webglError} Tutup tab peta ganda yang tidak dipakai, lalu muat
+              ulang halaman ini.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-4 inline-flex items-center justify-center rounded-full bg-[#198754] px-5 py-2 text-[11.5px] font-semibold text-[#F4F7F3] hover:bg-[#1E9B60] cursor-pointer"
+            >
+              Muat Ulang Peta
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Subtle cinematic edge vignette ONLY in Palembang Dashboard mode */}
       {viewMode === "dashboard" && (
