@@ -1,7 +1,27 @@
 export type ScenarioCode = "S1" | "S2" | "S3";
 export type StrategyCode = "coverage" | "compromise" | "equity";
 export type InterventionCode = "I01" | "I02" | "I03" | "I04" | "I05" | "I06";
-export type MapLayerId = "lst" | "ndvi" | "landcover" | "hpi" | "interventions";
+export type MapLayerId =
+  | "lst"
+  | "ndvi"
+  | "hai"
+  | "hpi"
+  | "populationDensity"
+  | "centrality"
+  | "tree"
+  | "built"
+  | "open"
+  | "water"
+  | "landcover"
+  | "interventions";
+export type LstZoneId =
+  | "all"
+  | "cold"
+  | "cool"
+  | "moderate"
+  | "warm"
+  | "hot"
+  | "extreme";
 export type BasemapMode = "grid" | "satellite" | "street";
 export type ViewMode = "globe" | "transitioning" | "dashboard";
 export type NavPanelId =
@@ -183,7 +203,15 @@ export interface RasterManifest {
     ndvi: string;
     hpi: string;
     landcover: string;
+    hai?: string;
+    populationDensity?: string;
+    centrality?: string;
+    tree?: string;
+    built?: string;
+    open?: string;
+    water?: string;
   };
+  lstZones?: Record<Exclude<LstZoneId, "all">, string>;
 }
 
 export interface OptimizationManifest {

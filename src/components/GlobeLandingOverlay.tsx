@@ -86,12 +86,7 @@ export function GlobeLandingOverlay({
               transition={{ duration: 0.65, delay: 0.18, ease: "easeOut" }}
               className="pointer-events-none fixed right-7 xl:right-12 top-1/2 hidden -translate-y-1/2 max-w-[210px] xl:max-w-[235px] text-right lg:block"
             >
-              <div className="mb-3 flex items-center justify-end gap-2.5">
-                <span className="text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#8CE6B0]/90">
-                  Studi Kasus · 2026
-                </span>
-                <span className="h-px w-5 bg-[#7CE0A6]/65" />
-              </div>
+
 
               <p className="text-[12px] leading-[1.65] text-[#C6DFDC]/80">
                 Pemetaan suhu permukaan satelit dan optimasi multi-objektif{" "}

@@ -7,7 +7,7 @@ import { useClimora } from "@/components/ClimoraProvider";
 const SOURCES = [
   { name: "Landsat 8/9", role: "Suhu Permukaan Tanah (LST) Juli–September 2026" },
   { name: "Sentinel-2", role: "Indeks Vegetasi (NDVI) Juli–September 2026" },
-  { name: "ESA WorldCover 2021", role: "Proporsi tutupan pohon, terbangun, terbuka, air" },
+  { name: "ESA WorldCover", role: "Proporsi tutupan pohon, terbangun, terbuka, air" },
   { name: "GHSL Population", role: "Estimasi kepadatan penduduk per grid 100m" },
   { name: "OpenStreetMap contributors", role: "Jaringan jalan, sentralitas, dan POI aktivitas" },
   { name: "BPS melalui OCHA HDX", role: "Batas administrasi 18 kecamatan Kota Palembang" },

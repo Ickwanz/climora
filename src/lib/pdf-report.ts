@@ -402,7 +402,7 @@ function applyDocumentFooters(doc: jsPDF, margin: number) {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(6.8);
     doc.text(
-      "CLIMORA 2026 · Sumber: Landsat 8/9, Sentinel-2, ESA WorldCover 2021, GHSL, OSM, BPS via OCHA HDX.",
+      "CLIMORA 2026 · Sumber: Landsat 8/9, Sentinel-2, ESA WorldCover, GHSL, OSM, BPS via OCHA HDX.",
       margin,
       pageH - 8.5
     );

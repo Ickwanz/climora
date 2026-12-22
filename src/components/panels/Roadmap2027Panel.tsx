@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import {
   AlertTriangle,
   ClipboardCheck,
-  FileSpreadsheet,
   FileText,
   Loader2,
   MapPin,
@@ -14,7 +13,6 @@ import {
 } from "lucide-react";
 import { useClimora } from "@/components/ClimoraProvider";
 import {
-  exportLocationsExcel,
   loadDistrictDetails,
   loadDistrictGrids,
 } from "@/lib/climora-data";
@@ -304,56 +302,39 @@ export function Roadmap2027Panel() {
         })}
       </div>
 
-      {/* Export Controls (Laporan PDF Lengkap dengan Peta & Alasan + Excel .xls) */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          disabled={pdfBusy}
-          onClick={async () => {
-            setPdfBusy(true);
-            try {
-              const filterLabel =
-                interventionFilter === "ALL"
-                  ? "Semua Intervensi"
-                  : interventionFilter === "GREENING"
-                    ? "Urban Greening"
-                    : core.interventionCatalog.catalog[interventionFilter]?.name ??
-                      interventionFilter;
-              await downloadScenarioPdfReport({
-                core,
-                scenario,
-                filterLabel,
-                locations: rankedLocations,
-              });
-            } finally {
-              setPdfBusy(false);
-            }
-          }}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#198754] px-3 py-2 text-[11.5px] font-semibold text-[#F4F7F3] transition-colors hover:bg-[#1E9B60] disabled:opacity-60 cursor-pointer"
-        >
-          {pdfBusy ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <FileText className="h-3.5 w-3.5" />
-          )}
-          <span>{pdfBusy ? "Menyusun PDF..." : "Download Laporan PDF"}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            exportLocationsExcel(
-              core.rankings[scenario].locations,
-              core.interventionCatalog,
-              scenario
-            )
+      {/* Export Control (Laporan PDF Lengkap dengan Peta & Alasan) */}
+      <button
+        type="button"
+        disabled={pdfBusy}
+        onClick={async () => {
+          setPdfBusy(true);
+          try {
+            const filterLabel =
+              interventionFilter === "ALL"
+                ? "Semua Intervensi"
+                : interventionFilter === "GREENING"
+                  ? "Urban Greening"
+                  : core.interventionCatalog.catalog[interventionFilter]?.name ??
+                    interventionFilter;
+            await downloadScenarioPdfReport({
+              core,
+              scenario,
+              filterLabel,
+              locations: rankedLocations,
+            });
+          } finally {
+            setPdfBusy(false);
           }
-          title="Unduh tabel data Excel (.xls)"
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-[#123D2B] border border-[#65B87A]/30 px-3 py-2 text-[11px] font-medium text-[#DCEFE1] transition-colors hover:bg-[#123D2B]/80 cursor-pointer"
-        >
-          <FileSpreadsheet className="h-3.5 w-3.5" />
-          <span>Excel</span>
-        </button>
-      </div>
+        }}
+        className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#198754] px-3 py-2 text-[11.5px] font-semibold text-[#F4F7F3] transition-colors hover:bg-[#1E9B60] disabled:opacity-60 cursor-pointer"
+      >
+        {pdfBusy ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <FileText className="h-3.5 w-3.5" />
+        )}
+        <span>{pdfBusy ? "Menyusun PDF..." : "Download Laporan PDF"}</span>
+      </button>
 
       {/* Top Priority Targets List */}
       <div className="eco-card rounded-2xl p-3">

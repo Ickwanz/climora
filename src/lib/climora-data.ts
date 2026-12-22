@@ -17,7 +17,6 @@ import type {
   OverviewData,
   ParetoData,
   PerformanceData,
-  RankedLocation,
   RankingsData,
   RasterManifest,
   ScenarioCode,
@@ -226,95 +225,4 @@ export function classifyHpi(hpi: number | null): {
     label: "Prioritas Rendah",
     badgeClass: "bg-emerald-500/20 text-emerald-200 border-emerald-400/35",
   };
-}
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function triggerDownload(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
-
-export function exportLocationsExcel(
-  locations: RankedLocation[],
-  catalog: InterventionCatalog,
-  scenario: ScenarioCode
-) {
-  const headers = [
-    "Peringkat",
-    "Grid ID",
-    "Kecamatan",
-    "Koridor Jalan",
-    "Fasilitas Terdekat",
-    "LST (°C)",
-    "NDVI",
-    "HAI",
-    "HPI",
-    "Konsistensi (/10 Run)",
-    "Kode Intervensi",
-    "Rekomendasi Intervensi",
-    "Koordinat (Lon, Lat)",
-  ];
-
-  const rowsHtml = locations
-    .map((loc) => {
-      const names = loc.interventionCodes
-        .map((c) => catalog.catalog[c]?.name ?? c)
-        .join("; ");
-      const cols = [
-        String(loc.rank),
-        loc.gridId,
-        loc.districtName,
-        loc.roadName ?? "Tidak tersedia",
-        loc.facilityName ?? "Tidak tersedia",
-        loc.lst.toFixed(2),
-        loc.ndvi.toFixed(3),
-        loc.hai.toFixed(3),
-        loc.hpi.toFixed(4),
-        `${loc.selectionCount}/10`,
-        loc.interventionCodes.join(", "),
-        names,
-        `${loc.coordinates[0].toFixed(5)}, ${loc.coordinates[1].toFixed(5)}`,
-      ];
-      return `<tr>${cols.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`;
-    })
-    .join("");
-
-  const html = `\uFEFF<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-<head><meta charset="utf-8" />
-<style>
-  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
-  table { border-collapse: collapse; width: 100%; }
-  th { background-color: #123D2B; color: #FFFFFF; font-weight: bold; border: 1px solid #0B251A; padding: 6px 8px; text-align: left; }
-  td { border: 1px solid #CBD5E1; padding: 5px 8px; }
-  tr:nth-child(even) td { background-color: #F4F7F3; }
-</style>
-</head>
-<body>
-  <h3>CLIMORA 2026 — Rekomendasi Lokasi Prioritas Mitigasi Panas Kota Palembang (Skenario ${scenario})</h3>
-  <p>Periode Analisis: Juli–September 2026 | Sumber: Landsat 8/9, Sentinel-2, ESA WorldCover 2021, GHSL, OSM, BPS via OCHA HDX | Status: Rekomendasi Awal (Memerlukan Verifikasi Lapangan)</p>
-  <table>
-    <thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
-    <tbody>${rowsHtml}</tbody>
-  </table>
-</body>
-</html>`;
-
-  const blob = new Blob([html], {
-    type: "application/vnd.ms-excel;charset=utf-8;",
-  });
-  triggerDownload(blob, `CLIMORA_Palembang_2026_Prioritas_${scenario}.xls`);
 }

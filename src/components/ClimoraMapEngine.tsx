@@ -23,6 +23,7 @@ import type {
   GeoJsonCollection,
   GridProperties,
   InterventionCode,
+  LstZoneId,
   MapLayerId,
 } from "@/types/climora";
 
@@ -55,8 +56,53 @@ function getRingCenter(ring: number[][]): [number, number] {
   return [sx / n, sy / n];
 }
 
+const DYNAMIC_RASTER_LAYERS = new Set<MapLayerId>([
+  "hai",
+  "populationDensity",
+  "centrality",
+  "tree",
+  "built",
+  "open",
+  "water",
+]);
+
+function getLstZoneCondition(zone: LstZoneId): maplibregl.ExpressionSpecification | null {
+  if (zone === "cold") return ["<", ["to-number", ["get", "lst"]], 32.0];
+  if (zone === "cool") {
+    return [
+      "all",
+      [">=", ["to-number", ["get", "lst"]], 32.0],
+      ["<", ["to-number", ["get", "lst"]], 34.2],
+    ];
+  }
+  if (zone === "moderate") {
+    return [
+      "all",
+      [">=", ["to-number", ["get", "lst"]], 34.2],
+      ["<", ["to-number", ["get", "lst"]], 36.4],
+    ];
+  }
+  if (zone === "warm") {
+    return [
+      "all",
+      [">=", ["to-number", ["get", "lst"]], 36.4],
+      ["<", ["to-number", ["get", "lst"]], 38.6],
+    ];
+  }
+  if (zone === "hot") {
+    return [
+      "all",
+      [">=", ["to-number", ["get", "lst"]], 38.6],
+      ["<", ["to-number", ["get", "lst"]], 40.8],
+    ];
+  }
+  if (zone === "extreme") return [">=", ["to-number", ["get", "lst"]], 40.8];
+  return null;
+}
+
 function getFocusGridColorExpression(
-  layer: MapLayerId
+  layer: MapLayerId,
+  lstZone: LstZoneId = "all"
 ): maplibregl.ExpressionSpecification {
   if (layer === "ndvi") {
     return [
@@ -80,6 +126,170 @@ function getFocusGridColorExpression(
         "#15803D",
       ],
       "#162921",
+    ];
+  }
+  if (layer === "hai") {
+    return [
+      "case",
+      ["==", ["typeof", ["get", "hai"]], "number"],
+      [
+        "interpolate",
+        ["linear"],
+        ["to-number", ["get", "hai"]],
+        0.15,
+        "#93C5FD",
+        0.4,
+        "#3B82F6",
+        0.62,
+        "#1D4ED8",
+        0.84,
+        "#1E1B4B",
+      ],
+      "rgba(0,0,0,0)",
+    ];
+  }
+  if (layer === "populationDensity") {
+    return [
+      "case",
+      [
+        "all",
+        ["==", ["typeof", ["get", "populationDensity"]], "number"],
+        [">", ["to-number", ["get", "populationDensity"]], 200],
+      ],
+      [
+        "interpolate",
+        ["linear"],
+        ["to-number", ["get", "populationDensity"]],
+        300,
+        "#D8B4FE",
+        3500,
+        "#C084FC",
+        11000,
+        "#9333EA",
+        28000,
+        "#581C87",
+      ],
+      "rgba(0,0,0,0)",
+    ];
+  }
+  if (layer === "centrality") {
+    return [
+      "case",
+      [
+        "all",
+        ["==", ["typeof", ["get", "centrality"]], "number"],
+        [">", ["to-number", ["get", "centrality"]], 50],
+      ],
+      [
+        "interpolate",
+        ["linear"],
+        ["to-number", ["get", "centrality"]],
+        100,
+        "#A5F3FC",
+        1200,
+        "#22D3EE",
+        4500,
+        "#0891B2",
+        14000,
+        "#164E63",
+      ],
+      "rgba(0,0,0,0)",
+    ];
+  }
+  if (layer === "tree") {
+    return [
+      "case",
+      [
+        "all",
+        ["==", ["typeof", ["get", "tree"]], "number"],
+        [">", ["to-number", ["get", "tree"]], 0.08],
+      ],
+      [
+        "interpolate",
+        ["linear"],
+        ["to-number", ["get", "tree"]],
+        0.1,
+        "#86EFAC",
+        0.35,
+        "#22C55E",
+        0.65,
+        "#16A34A",
+        0.95,
+        "#14532D",
+      ],
+      "rgba(0,0,0,0)",
+    ];
+  }
+  if (layer === "built") {
+    return [
+      "case",
+      [
+        "all",
+        ["==", ["typeof", ["get", "built"]], "number"],
+        [">", ["to-number", ["get", "built"]], 0.1],
+      ],
+      [
+        "interpolate",
+        ["linear"],
+        ["to-number", ["get", "built"]],
+        0.12,
+        "#CBD5E1",
+        0.4,
+        "#94A3B8",
+        0.7,
+        "#475569",
+        0.95,
+        "#1E293B",
+      ],
+      "rgba(0,0,0,0)",
+    ];
+  }
+  if (layer === "open") {
+    return [
+      "case",
+      [
+        "all",
+        ["==", ["typeof", ["get", "open"]], "number"],
+        [">", ["to-number", ["get", "open"]], 0.08],
+      ],
+      [
+        "interpolate",
+        ["linear"],
+        ["to-number", ["get", "open"]],
+        0.1,
+        "#FDE68A",
+        0.35,
+        "#FBBF24",
+        0.65,
+        "#D97706",
+        0.92,
+        "#92400E",
+      ],
+      "rgba(0,0,0,0)",
+    ];
+  }
+  if (layer === "water") {
+    return [
+      "case",
+      [
+        "all",
+        ["==", ["typeof", ["get", "water"]], "number"],
+        [">", ["to-number", ["get", "water"]], 0.06],
+      ],
+      [
+        "interpolate",
+        ["linear"],
+        ["to-number", ["get", "water"]],
+        0.08,
+        "#7DD3FC",
+        0.35,
+        "#38BDF8",
+        0.7,
+        "#0284C7",
+        0.95,
+        "#0C4A6E",
+      ],
+      "rgba(0,0,0,0)",
     ];
   }
   if (layer === "hpi") {
@@ -154,29 +364,39 @@ function getFocusGridColorExpression(
       "#14251E",
     ];
   }
-  // Default: LST 2026 7-stop scientific ramp
+  // Default: LST 2026 7-stop scientific ramp (with optional per-temperature-zone isolation!)
+  const lstRamp: maplibregl.ExpressionSpecification = [
+    "interpolate",
+    ["linear"],
+    ["to-number", ["get", "lst"]],
+    28.6,
+    "#1E3A8A",
+    31.8,
+    "#06B6D4",
+    34.0,
+    "#22C55E",
+    36.2,
+    "#EAB308",
+    38.5,
+    "#F97316",
+    40.8,
+    "#EF4444",
+    43.2,
+    "#7F1D1D",
+  ];
+  const zoneCond = getLstZoneCondition(lstZone);
+  if (zoneCond) {
+    return [
+      "case",
+      ["all", ["==", ["typeof", ["get", "lst"]], "number"], zoneCond],
+      lstRamp,
+      "rgba(0,0,0,0)",
+    ];
+  }
   return [
     "case",
     ["==", ["typeof", ["get", "lst"]], "number"],
-    [
-      "interpolate",
-      ["linear"],
-      ["to-number", ["get", "lst"]],
-      28.6,
-      "#1E3A8A",
-      31.8,
-      "#06B6D4",
-      34.0,
-      "#22C55E",
-      36.2,
-      "#EAB308",
-      38.5,
-      "#F97316",
-      40.8,
-      "#EF4444",
-      43.2,
-      "#7F1D1D",
-    ],
+    lstRamp,
     "#162921",
   ];
 }
@@ -205,6 +425,7 @@ export function ClimoraMapEngine({
     setViewMode,
     enterPalembang,
     activeLayer,
+    lstZone,
     basemap,
     is3DMode,
     setIs3DMode,
@@ -241,6 +462,8 @@ export function ClimoraMapEngine({
   const prevBasemapRef = useRef<BasemapMode>(basemap);
   const centroidsRef = useRef<CandidateCentroidsMap | null>(null);
   const allLstRef = useRef<AllGridLstTuple[] | null>(null);
+  const lastLstUrlRef = useRef<string>("");
+  const lastDynUrlRef = useRef<string>("");
   const [interventionPointsGeo, setInterventionPointsGeo] = useState<
     GeoJsonCollection<{ hpi: number; lst: number; gridId: string; districtId: string }>
   >({ type: "FeatureCollection", features: [] });
@@ -401,6 +624,11 @@ export function ClimoraMapEngine({
           url: core.rasterManifest.files.hpi,
           coordinates: rasterCoords,
         },
+        "raster-dynamic": {
+          type: "image",
+          url: core.rasterManifest.files.water ?? core.rasterManifest.files.lst,
+          coordinates: rasterCoords,
+        },
         districts: {
           type: "geojson",
           data: core.districtsGeo as unknown as GeoJSON.FeatureCollection,
@@ -507,6 +735,18 @@ export function ClimoraMapEngine({
             "raster-opacity": heatmapOpacity,
             "raster-resampling": "linear",
             "raster-fade-duration": 200,
+          },
+        },
+        // DYNAMIC SELECTIVE THEMATIC LAYER (HAI, Kepadatan Penduduk, Sentralitas Jalan, Pohon, Terbangun, Terbuka, Air)
+        {
+          id: "layer-dynamic",
+          type: "raster",
+          source: "raster-dynamic",
+          layout: { visibility: "none" },
+          paint: {
+            "raster-opacity": heatmapOpacity,
+            "raster-resampling": "linear",
+            "raster-fade-duration": 180,
           },
         },
         // FOKUS GRID 100m VECTOR CELLS LAYER (Active in Grid Mode)
@@ -1223,6 +1463,7 @@ export function ClimoraMapEngine({
         "layer-ndvi",
         "layer-landcover",
         "layer-hpi",
+        "layer-dynamic",
         "focus-grid-fill",
         "focus-grid-line",
         "lst-filter-halo",
@@ -1450,7 +1691,7 @@ export function ClimoraMapEngine({
       map.setPaintProperty(
         "focus-grid-fill",
         "fill-color",
-        getFocusGridColorExpression(activeLayer)
+        getFocusGridColorExpression(activeLayer, lstZone)
       );
       map.setPaintProperty(
         "focus-grid-fill",
@@ -1500,16 +1741,17 @@ export function ClimoraMapEngine({
     viewMode,
     selectedDistrictId,
     activeLayer,
+    lstZone,
     heatmapOpacity,
     core,
     mapReady,
     setSelectedDistrictId,
   ]);
 
-  // Sync Active Map Layer & Opacity (gentler blend in 3D mode; subtle city context in Grid mode)
+  // Sync Active Map Layer, Per-Temperature Zone Mask & Opacity
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || viewMode !== "dashboard") return;
+    if (!map || !mapReady || !core || viewMode !== "dashboard") return;
 
     const isGridView = basemap === "grid" && !is3DMode;
     const effectiveOpacity = isGridView
@@ -1517,6 +1759,26 @@ export function ClimoraMapEngine({
       : is3DMode
         ? Math.min(heatmapOpacity, 0.52)
         : heatmapOpacity;
+
+    // Swap LST source image cleanly between full spectrum and isolated temperature zone!
+    const targetLstUrl =
+      lstZone === "all"
+        ? core.rasterManifest.files.lst
+        : (core.rasterManifest.lstZones?.[lstZone] ??
+          core.rasterManifest.files.lst);
+
+    if (activeLayer === "lst" && targetLstUrl !== lastLstUrlRef.current) {
+      const lstSrc = map.getSource("raster-lst") as
+        | maplibregl.ImageSource
+        | undefined;
+      if (lstSrc) {
+        lstSrc.updateImage({
+          url: targetLstUrl,
+          coordinates: core.rasterManifest.coordinates,
+        });
+        lastLstUrlRef.current = targetLstUrl;
+      }
+    }
 
     const rasterMap: Record<string, string> = {
       lst: "layer-lst",
@@ -1531,6 +1793,31 @@ export function ClimoraMapEngine({
       map.setLayoutProperty(layerId, "visibility", visible ? "visible" : "none");
       if (visible) {
         map.setPaintProperty(layerId, "raster-opacity", effectiveOpacity);
+      }
+    }
+
+    // Dynamic selective thematic layers (HAI, Kepadatan, Sentralitas, Pohon, Terbangun, Terbuka, Air)
+    const isDynamic = DYNAMIC_RASTER_LAYERS.has(activeLayer);
+    if (map.getLayer("layer-dynamic")) {
+      if (isDynamic) {
+        const dynUrl =
+          core.rasterManifest.files[
+            activeLayer as keyof typeof core.rasterManifest.files
+          ];
+        if (dynUrl && dynUrl !== lastDynUrlRef.current) {
+          const dynSrc = map.getSource("raster-dynamic") as
+            | maplibregl.ImageSource
+            | undefined;
+          dynSrc?.updateImage({
+            url: dynUrl,
+            coordinates: core.rasterManifest.coordinates,
+          });
+          lastDynUrlRef.current = dynUrl;
+        }
+        map.setLayoutProperty("layer-dynamic", "visibility", "visible");
+        map.setPaintProperty("layer-dynamic", "raster-opacity", effectiveOpacity);
+      } else {
+        map.setLayoutProperty("layer-dynamic", "visibility", "none");
       }
     }
 
@@ -1558,7 +1845,7 @@ export function ClimoraMapEngine({
         showInterv ? "visible" : "none"
       );
     }
-  }, [activeLayer, heatmapOpacity, is3DMode, basemap, mapReady, viewMode]);
+  }, [activeLayer, lstZone, heatmapOpacity, is3DMode, basemap, core, mapReady, viewMode]);
 
   // Sync District Borders toggle
   useEffect(() => {

@@ -16,6 +16,7 @@ import type {
   FlyToRequest,
   InterventionCode,
   LstRangeFilter,
+  LstZoneId,
   MapLayerId,
   NavPanelId,
   ScenarioCode,
@@ -44,6 +45,8 @@ interface ClimoraContextValue {
 
   activeLayer: MapLayerId;
   setActiveLayer: (layer: MapLayerId) => void;
+  lstZone: LstZoneId;
+  setLstZone: (zone: LstZoneId) => void;
   basemap: BasemapMode;
   setBasemap: (basemap: BasemapMode) => void;
   is3DMode: boolean;
@@ -90,6 +93,7 @@ export function ClimoraProvider({ children }: { children: React.ReactNode }) {
   const [sidebarExpanded, setSidebarExpanded] = useState<boolean>(false);
 
   const [activeLayer, setActiveLayer] = useState<MapLayerId>("lst");
+  const [lstZone, setLstZone] = useState<LstZoneId>("all");
   const [basemap, setBasemap] = useState<BasemapMode>("satellite");
   const [is3DMode, setIs3DMode] = useState<boolean>(false);
   const [heatmapOpacity, setHeatmapOpacity] = useState<number>(0.78);
@@ -144,6 +148,7 @@ export function ClimoraProvider({ children }: { children: React.ReactNode }) {
   const returnToGlobe = useCallback(() => {
     setIs3DMode(false);
     setBasemap("satellite");
+    setLstZone("all");
     setLstRangeFilter(null);
     setSelectedGrid(null);
     setSelectedDistrictId(null);
@@ -202,6 +207,8 @@ export function ClimoraProvider({ children }: { children: React.ReactNode }) {
       setSidebarExpanded,
       activeLayer,
       setActiveLayer,
+      lstZone,
+      setLstZone,
       basemap,
       setBasemap,
       is3DMode,
@@ -241,6 +248,7 @@ export function ClimoraProvider({ children }: { children: React.ReactNode }) {
       selectNavPanel,
       sidebarExpanded,
       activeLayer,
+      lstZone,
       basemap,
       is3DMode,
       heatmapOpacity,
